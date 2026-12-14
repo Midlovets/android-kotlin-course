@@ -1,0 +1,45 @@
+<!-- app/src/main/AndroidManifest.xml: what the release build needs (merge into the existing file) -->
+
+<uses-permission android:name="android.permission.INTERNET" />
+
+<application
+    android:label="@string/hub_app_name"
+    android:allowBackup="false"
+    ... >
+
+    <!-- The only launcher entry; remove the LAUNCHER intent-filter from any other activity -->
+    <activity android:name=".release.HubActivity" android:exported="true">
+        <intent-filter>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent-filter>
+    </activity>
+
+    <activity android:name=".task21.Task21Activity" android:exported="false" />
+    <activity android:name=".task22.Task22Activity" android:exported="false" />
+    <activity android:name=".task23.Task23Activity" android:exported="false" />
+    <activity android:name=".task24.Task24Activity" android:exported="false" />
+    <activity android:name=".task26.Task26Activity" android:exported="false" />
+
+    <!-- Task 23 -->
+    <provider
+        android:name="androidx.core.content.FileProvider"
+        android:authorities="${applicationId}.pw06fileprovider"
+        android:exported="false"
+        android:grantUriPermissions="true">
+        <meta-data
+            android:name="android.support.FILE_PROVIDER_PATHS"
+            android:resource="@xml/pw06_file_paths" />
+    </provider>
+
+    <!-- Task 24 -->
+    <provider
+        android:name=".task24.ReportFileProvider"
+        android:authorities="${applicationId}.pw06reportsprovider"
+        android:exported="false"
+        android:grantUriPermissions="true">
+        <meta-data
+            android:name="android.support.FILE_PROVIDER_PATHS"
+            android:resource="@xml/pw06_reports_paths" />
+    </provider>
+</application>

@@ -1,0 +1,61 @@
+// app/build.gradle.kts - parts needed for the release build (merge into the existing file)
+
+import java.util.Properties
+
+// Signing data is read from keystore.properties in the project root; the file is not committed.
+val keystoreProps = Properties().apply {
+    val file = rootProject.file("keystore.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+
+android {
+    defaultConfig {
+        versionCode = 1          // integer, must grow with every upload to Google Play
+        versionName = "1.0.0"    // text shown to users
+    }
+
+    signingConfigs {
+        create("release") {
+            if (keystoreProps.isNotEmpty()) {
+                storeFile = rootProject.file(keystoreProps.getProperty("storeFile"))
+                storePassword = keystoreProps.getProperty("storePassword")
+                keyAlias = keystoreProps.getProperty("keyAlias")
+                keyPassword = keystoreProps.getProperty("keyPassword")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true          // R8: shrinking, optimization, obfuscation
+            isShrinkResources = true        // removes unused resources
+            isDebuggable = false
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfig = if (keystoreProps.isNotEmpty()) {
+                signingConfigs.getByName("release")
+            } else {
+                logger.warn("keystore.properties not found: the release build is signed with the debug key")
+                signingConfigs.getByName("debug")
+            }
+        }
+    }
+
+    // Two variants of the application: development and production
+    flavorDimensions += "env"
+    productFlavors {
+        create("dev") {
+            dimension = "env"
+            applicationIdSuffix = ".dev"
+            versionNameSuffix = "-dev"
+            resValue("string", "hub_app_name", "Енергоаудит (dev)")
+        }
+        create("prod") {
+            dimension = "env"
+            resValue("string", "hub_app_name", "Енергоаудит")
+        }
+    }
+}
+
+// Build commands (project root):
+//   gradlew assembleProdRelease    -> app/build/outputs/apk/prod/release/app-prod-release.apk
+//   gradlew bundleProdRelease      -> app/build/outputs/bundle/prodRelease/app-prod-release.aab
